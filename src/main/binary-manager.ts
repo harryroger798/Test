@@ -26,11 +26,36 @@ export class BinaryManager {
   }
 
   /**
+   * User-writable binary directory. The auto-updater installs fresh binaries
+   * here so it works when the app lives in Program Files.
+   */
+  private getUserBinDir(): string {
+    const configDir = process.platform === 'win32'
+      ? path.join(os.homedir(), 'AppData', 'Roaming', 'GrabTube')
+      : path.join(os.homedir(), '.config', 'GrabTube');
+    return path.join(configDir, 'bin');
+  }
+
+  /**
+   * Writable destination for an updated yt-dlp binary.
+   */
+  getWritableYtdlpPath(): string {
+    const binName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
+    return path.join(this.getUserBinDir(), binName);
+  }
+
+  /**
    * Get the path to the yt-dlp binary.
-   * Checks bundled path first, then falls back to system PATH.
+   * Prefers a user-updated copy, then the bundled path, then system PATH.
    */
   getYtdlpPath(): string {
     const binName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
+
+    // Prefer a copy installed by the auto-updater (writable without admin).
+    const userPath = this.getWritableYtdlpPath();
+    if (fs.existsSync(userPath)) {
+      return userPath;
+    }
 
     // Check bundled binary (production: extraResources copies to resources/bin/)
     const bundledPath = path.join(this.resourcesPath, 'bin', binName);

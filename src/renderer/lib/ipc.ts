@@ -20,6 +20,8 @@ export interface ElectronAPI {
   // Progress events
   onDownloadProgress: (callback: (progress: unknown) => void) => () => void;
   onDownloadComplete: (callback: (result: unknown) => void) => () => void;
+  // Clipboard
+  readClipboard: () => Promise<string>;
   // File system
   selectFolder: () => Promise<{ success: boolean; path?: string }>;
   getDefaultPath: () => Promise<string>;
@@ -184,6 +186,7 @@ const mockAPI: ElectronAPI = {
   getActiveDownloads: async () => [],
   onDownloadProgress: () => () => {},
   onDownloadComplete: () => () => {},
+  readClipboard: async () => '',
   selectFolder: async () => ({ success: false }),
   getDefaultPath: async () => '/tmp',
   openFileLocation: async () => ({ success: true }),

@@ -82,7 +82,7 @@ export class BinaryUpdater {
           if (process.platform === 'darwin') return 'yt-dlp_macos';
           return 'yt-dlp_linux';
         },
-        getBinaryPath: () => this.binaryManager.getYtdlpPath(),
+        getBinaryPath: () => this.binaryManager.getWritableYtdlpPath(),
         checkInterval: 6 * 60 * 60 * 1000, // Every 6 hours (nightly builds update frequently)
       },
       {
@@ -166,6 +166,8 @@ export class BinaryUpdater {
       if (binaryPath && binaryPath !== 'yt-dlp' && binaryPath !== 'ffmpeg') {
         // Backup old binary
         const backupPath = binaryPath + '.backup';
+        // Ensure the destination directory exists (user-writable bin dir)
+        fs.mkdirSync(path.dirname(binaryPath), { recursive: true });
         // Atomic staging path — same directory so rename() is atomic on same filesystem
         const stagingPath = binaryPath + '.new';
         if (fs.existsSync(binaryPath)) {

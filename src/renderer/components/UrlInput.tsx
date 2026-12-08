@@ -22,16 +22,30 @@ export const UrlInput: React.FC = () => {
   );
 
   const handlePaste = useCallback(async () => {
+    let text = '';
     try {
-      const text = await navigator.clipboard.readText();
-      if (text && isValidUrl(text)) {
-        handleUrlChange(text);
-        fetchVideoInfo(text);
-      }
+      text = await navigator.clipboard.readText();
     } catch {
-      // Clipboard access denied
+      // Renderer clipboard fails when the document is not focused (NotAllowedError).
+      // Fall back to the main process, which always has clipboard access.
+      try {
+        text = await window.electronAPI.readClipboard();
+      } catch {
+        // Both paths failed; report below.
+      }
     }
-  }, [handleUrlChange, fetchVideoInfo]);
+    const trimmed = text.trim();
+    if (trimmed && isValidUrl(trimmed)) {
+      handleUrlChange(trimmed);
+      fetchVideoInfo(trimmed);
+      return;
+    }
+    setError(
+      trimmed
+        ? 'Clipboard does not contain a valid video URL.'
+        : 'Could not read the clipboard. Paste the link with Ctrl+V instead.'
+    );
+  }, [handleUrlChange, fetchVideoInfo, setError]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {

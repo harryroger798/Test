@@ -56,7 +56,7 @@ export class PotProviderManager {
     return new Promise<boolean>((resolve) => {
       try {
         console.log(`[POT] Starting POT provider server on port ${this.port}...`);
-        this.process = spawn(potPath, ['server', '--port', String(this.port)], {
+        this.process = spawn(potPath, ['server', '--port', String(this.port), '--host', '127.0.0.1'], {
           stdio: ['ignore', 'pipe', 'pipe'],
           detached: false,
         });

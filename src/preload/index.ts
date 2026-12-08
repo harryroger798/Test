@@ -34,6 +34,9 @@ const electronAPI = {
     return () => ipcRenderer.removeListener('download-complete', handler);
   },
 
+  // Clipboard
+  readClipboard: () => ipcRenderer.invoke('read-clipboard'),
+
   // File system
   selectFolder: () => ipcRenderer.invoke('select-folder'),
   getDefaultPath: () => ipcRenderer.invoke('get-default-path'),

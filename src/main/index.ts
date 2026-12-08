@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, dialog, Tray, Menu, nativeImage, protocol, net } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, dialog, Tray, Menu, nativeImage, protocol, net, clipboard } from 'electron';
 import { pathToFileURL } from 'url';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -413,6 +413,15 @@ function setupIPC(): void {
       return { success: true, path: result.filePaths[0] };
     }
     return { success: false };
+  });
+
+  // Clipboard (main-process fallback: renderer clipboard.readText() fails when the document is not focused)
+  ipcMain.handle('read-clipboard', () => {
+    try {
+      return clipboard.readText();
+    } catch {
+      return '';
+    }
   });
 
   // Settings
